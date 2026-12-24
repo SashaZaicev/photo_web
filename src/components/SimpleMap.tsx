@@ -13,11 +13,12 @@ class SimpleMap extends React.Component<any> {
     };
 
     render() {
+        if (!import.meta.env.VITE_GOOGLE_MAPS_KEY) return <p>Map unavailable</p>;
         return (
             // Important! Always set the container height explicitly
             <div style={{height: '80vh', width: '70%'}}>
                 <GoogleMapReact
-                    bootstrapURLKeys={{key:"AIzaSyA_ynGwhNnciutLcSuOEgAPmzXmIoGsnSY"}}
+                    bootstrapURLKeys={{key:import.meta.env.VITE_GOOGLE_MAPS_KEY}}
                     defaultCenter={this.props.center}
                     defaultZoom={this.props.zoom}
                 >
