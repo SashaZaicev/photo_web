@@ -11,10 +11,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm ci
@@ -24,11 +24,12 @@ jobs:
         run: npm run build
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         env:
+          VITE_MAPS_PROVIDER: ${{ vars.VITE_MAPS_PROVIDER }}
           VITE_GOOGLE_MAPS_KEY: ${{ secrets.VITE_GOOGLE_MAPS_KEY }}
         run: |
-          test -n "$VITE_GOOGLE_MAPS_KEY"
+          if [ "$VITE_MAPS_PROVIDER" = google ]; then test -n "$VITE_GOOGLE_MAPS_KEY"; fi
           npm run build
-          grep -Fq "$VITE_GOOGLE_MAPS_KEY" build/assets/*.js
+          if [ "$VITE_MAPS_PROVIDER" = google ]; then grep -Fq "$VITE_GOOGLE_MAPS_KEY" build/assets/*.js; fi
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v3
         with:
